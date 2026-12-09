@@ -54,16 +54,15 @@ pub fn process_claim_direct(
     let decimals = get_mint_decimals(ix.accounts.mint)?;
 
     distribution.with_signer(|signers| {
-        TransferChecked {
-            from: ix.accounts.distribution_vault,
-            mint: ix.accounts.mint,
-            to: ix.accounts.recipient_token_account,
-            authority: ix.accounts.distribution,
-            amount: claim_amount,
+        TransferChecked::new(
+            ix.accounts.distribution_vault,
+            ix.accounts.mint,
+            ix.accounts.recipient_token_account,
+            ix.accounts.distribution,
+            claim_amount,
             decimals,
-            token_program: ix.accounts.token_program.address(),
-        }
-        .invoke_signed(signers)
+        )
+        .invoke_signed_with_unverified_program(signers, ix.accounts.token_program.address())
     })?;
 
     let event = ClaimedEvent::new(*ix.accounts.distribution.address(), *ix.accounts.recipient.address(), claim_amount);
