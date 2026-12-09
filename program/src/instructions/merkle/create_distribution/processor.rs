@@ -69,16 +69,15 @@ pub fn process_create_merkle_distribution(
     let pre_balance = get_token_account_balance(ix.accounts.distribution_vault)?;
     let decimals = get_mint_decimals(ix.accounts.mint)?;
 
-    TransferChecked {
-        from: ix.accounts.authority_token_account,
-        mint: ix.accounts.mint,
-        to: ix.accounts.distribution_vault,
-        authority: ix.accounts.authority,
-        amount: ix.data.amount,
+    TransferChecked::new(
+        ix.accounts.authority_token_account,
+        ix.accounts.mint,
+        ix.accounts.distribution_vault,
+        ix.accounts.authority,
+        ix.data.amount,
         decimals,
-        token_program: ix.accounts.token_program.address(),
-    }
-    .invoke()?;
+    )
+    .invoke_with_unverified_program(ix.accounts.token_program.address())?;
 
     let post_balance = get_token_account_balance(ix.accounts.distribution_vault)?;
     let actual_amount = post_balance.checked_sub(pre_balance).ok_or(RewardsProgramError::MathOverflow)?;

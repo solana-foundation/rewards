@@ -55,16 +55,15 @@ pub fn transfer_from_distribution_vault<D: DistributionSigner>(
     let decimals = get_mint_decimals(ctx.mint)?;
 
     distribution.with_signer(|signers| {
-        TransferChecked {
-            from: ctx.distribution_vault,
-            mint: ctx.mint,
-            to: ctx.destination,
-            authority: ctx.distribution_account,
+        TransferChecked::new(
+            ctx.distribution_vault,
+            ctx.mint,
+            ctx.destination,
+            ctx.distribution_account,
             amount,
             decimals,
-            token_program: ctx.token_program,
-        }
-        .invoke_signed(signers)
+        )
+        .invoke_signed_with_unverified_program(signers, ctx.token_program)
     })
 }
 

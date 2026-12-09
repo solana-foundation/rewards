@@ -38,27 +38,21 @@ pub fn process_close_direct_distribution(
 
     if remaining_amount > 0 {
         distribution.with_signer(|signers| {
-            TransferChecked {
-                from: ix.accounts.distribution_vault,
-                mint: ix.accounts.mint,
-                to: ix.accounts.authority_token_account,
-                authority: ix.accounts.distribution,
-                amount: remaining_amount,
+            TransferChecked::new(
+                ix.accounts.distribution_vault,
+                ix.accounts.mint,
+                ix.accounts.authority_token_account,
+                ix.accounts.distribution,
+                remaining_amount,
                 decimals,
-                token_program: ix.accounts.token_program.address(),
-            }
-            .invoke_signed(signers)
+            )
+            .invoke_signed_with_unverified_program(signers, ix.accounts.token_program.address())
         })?;
     }
 
     distribution.with_signer(|signers| {
-        CloseAccount {
-            account: ix.accounts.distribution_vault,
-            destination: ix.accounts.authority,
-            authority: ix.accounts.distribution,
-            token_program: ix.accounts.token_program.address(),
-        }
-        .invoke_signed(signers)
+        CloseAccount::new(ix.accounts.distribution_vault, ix.accounts.authority, ix.accounts.distribution)
+            .invoke_signed_with_unverified_program(signers, ix.accounts.token_program.address())
     })?;
 
     // Flip the distribution PDA to its permanently-closed state and refund the freed rent.

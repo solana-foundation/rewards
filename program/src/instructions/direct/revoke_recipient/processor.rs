@@ -54,16 +54,15 @@ pub fn process_revoke_direct_recipient(
         RevokeMode::NonVested => {
             if vested_unclaimed > 0 {
                 distribution.with_signer(|signers| {
-                    TransferChecked {
-                        from: ix.accounts.distribution_vault,
-                        mint: ix.accounts.mint,
-                        to: ix.accounts.recipient_token_account,
-                        authority: ix.accounts.distribution,
-                        amount: vested_unclaimed,
+                    TransferChecked::new(
+                        ix.accounts.distribution_vault,
+                        ix.accounts.mint,
+                        ix.accounts.recipient_token_account,
+                        ix.accounts.distribution,
+                        vested_unclaimed,
                         decimals,
-                        token_program: ix.accounts.token_program.address(),
-                    }
-                    .invoke_signed(signers)
+                    )
+                    .invoke_signed_with_unverified_program(signers, ix.accounts.token_program.address())
                 })?;
             }
 
@@ -86,16 +85,15 @@ pub fn process_revoke_direct_recipient(
 
     if total_freed > 0 {
         distribution.with_signer(|signers| {
-            TransferChecked {
-                from: ix.accounts.distribution_vault,
-                mint: ix.accounts.mint,
-                to: ix.accounts.authority_token_account,
-                authority: ix.accounts.distribution,
-                amount: total_freed,
+            TransferChecked::new(
+                ix.accounts.distribution_vault,
+                ix.accounts.mint,
+                ix.accounts.authority_token_account,
+                ix.accounts.distribution,
+                total_freed,
                 decimals,
-                token_program: ix.accounts.token_program.address(),
-            }
-            .invoke_signed(signers)
+            )
+            .invoke_signed_with_unverified_program(signers, ix.accounts.token_program.address())
         })?;
     }
 
