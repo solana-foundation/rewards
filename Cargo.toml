@@ -30,7 +30,7 @@ pinocchio-token = "0.8.0"
 pinocchio-token-2022 = "^0.5.1"
 spl-token-2022 = { version = "^11.0.0", features = ["no-entrypoint"] }
 thiserror = "^2.0.17"
-solana-address = { version = "2.6", features = ["curve25519"] }
+solana-address = { version = "2.8.0", features = ["curve25519"] }
 solana-security-txt = "^1.1.3"
 borsh = "^1.6.1"
 num-derive = "^0.4.0"
